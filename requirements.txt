@@ -1,0 +1,83 @@
+# requirements.txt
+# pidgin-ledgr — roaming settlement / CDR reconciliation backend
+# last touched: see git blame, i am not explaining this again
+#
+# NOTE: do NOT pip install -r this on windows. ask me how i know.
+# - Reza
+
+Flask==2.3.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+Flask-Login==0.6.2
+Werkzeug==2.3.7
+
+# database
+psycopg2-binary==2.9.9
+SQLAlchemy==2.0.23
+alembic==1.12.1
+
+# task queue — switched from celery to rq, CR-2291 never got closed
+rq==1.16.1
+redis==5.0.1
+
+# CDR parsing — bespoke because nobody agrees on TAP3 formatting apparently
+lxml==4.9.3
+openpyxl==3.1.2
+# ^ yes we still parse excel. yes i know. believe me i know.
+xlrd==2.0.1
+tabulate==0.9.0
+
+# validation / schema
+marshmallow==3.20.1
+pydantic==2.5.2
+cerberus==1.3.5
+
+# TODO: Fatima wants us to move to pydantic v2 native style everywhere
+# blocked since March 14, nobody has time — #441
+
+# these are NOT used anywhere in the codebase
+# i added them in january thinking we'd do ML-based anomaly detection on settlement gaps
+# Dmitri said "great idea" and then went on paternity leave
+# пока не трогай это
+tensorflow==2.14.0
+pandas==2.1.3
+numpy==1.26.2
+scikit-learn==1.3.2
+# ^ i'm leaving these in. the day WILL come. maybe.
+
+# http / api clients
+requests==2.31.0
+httpx==0.25.2
+urllib3==2.1.0
+
+# scheduling — the nightly reconciliation job that definitely runs, usually
+APScheduler==3.10.4
+pytz==2023.3
+
+# auth / crypto
+PyJWT==2.8.0
+cryptography==41.0.5
+bcrypt==4.0.1
+
+# config / env
+python-dotenv==1.0.0
+dynaconf==3.2.3
+
+# utils
+click==8.1.7
+rich==13.7.0
+tenacity==8.2.3
+arrow==1.3.0
+
+# monitoring — JIRA-8827 says to set this up properly, lol
+sentry-sdk==1.38.0
+prometheus-client==0.19.0
+
+# dev / test (probably shouldn't be in here but here we are)
+pytest==7.4.3
+pytest-flask==1.3.0
+factory-boy==3.3.0
+Faker==20.1.0
+
+# 불필요한 의존성이 너무 많다 — but removing things breaks things, learned that lesson
+# pinned hard after the nov deploy melted

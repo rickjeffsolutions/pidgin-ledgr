@@ -1,0 +1,107 @@
+# pidgin-ledgr .gitignore
+# started this file properly after the Incident™ of 2024-11-08
+# you know what you did, Brendan
+
+# --- build outputs ---
+bin/
+dist/
+out/
+build/
+*.class
+*.pyc
+__pycache__/
+*.pyo
+.gradle/
+target/
+
+# --- secrets / config (TODO: move everything to vault, CR-2291, "soon") ---
+.env
+.env.*
+!.env.example
+config/local.yml
+config/prod.yml
+secrets.json
+credentials.json
+# не трогай это — Fatima said these rotate quarterly but they never do
+*.pem
+*.key
+*.p12
+*.pfx
+private_key*
+
+# --- THE REASON THIS FILE EXISTS ---
+# Brendan keeps committing this. STOP. COMMITTING. THIS.
+# it is 847mb. it breaks the clone. nobody can sort it anyway.
+CDR_Reconciliation_MASTER_v3_FINAL_USE_THIS_ONE.xlsx
+CDR_Reconciliation_MASTER_v3_FINAL_USE_THIS_ONE_backup.xlsx
+CDR_Reconciliation_MASTER_v3_FINAL_USE_THIS_ONE_Brendan_copy.xlsx
+"CDR Reconciliation MASTER*.xlsx"
+~$*.xlsx
+~$*.xls
+~$*.docx
+*.xlsx~
+*.xls~
+
+# OneDrive / SharePoint garbage
+.~lock.*
+desktop.ini
+thumbs.db
+Thumbs.db
+
+# --- IDEs ---
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+*~
+.DS_Store
+# pourquoi est-ce que macOS génère ça partout
+._*
+
+# --- test / coverage ---
+coverage/
+.coverage
+*.lcov
+htmlcov/
+.pytest_cache/
+.nyc_output/
+junit-*.xml
+
+# --- carrier data dumps (DO NOT COMMIT, JIRA-8827) ---
+dumps/
+cdr_raw/
+*.cdr
+*.dat
+settlement_export_*.csv
+roaming_tap_*.edi
+*.tap3
+*.rap1
+
+# --- logs ---
+*.log
+logs/
+npm-debug.log*
+yarn-error.log*
+
+# --- node / python / java deps ---
+node_modules/
+venv/
+.venv/
+env/
+*.egg-info/
+.eggs/
+
+# --- misc stuff i keep forgetting ---
+scratch/
+TODO_local.txt
+notes_*.txt
+# 임시 파일들 — will clean up before v1 release (lol)
+tmp_*
+temp_*
+*.tmp
