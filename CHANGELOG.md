@@ -1,36 +1,72 @@
 # CHANGELOG
 
-All notable changes to PidginLedgr are noted here. I try to keep this updated but no promises.
+All notable changes to PidginLedgr will be documented here.
+Format loosely follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) — loosely because sometimes I forget.
 
 ---
 
-## [2.4.1] - 2026-04-18
+## [0.9.4] - 2026-06-12
 
-- Hotfix for settlement invoice generation silently skipping CDR batches with non-standard TAP03 encoding — this was causing underbilling against certain tier-2 partners and honestly I'm not sure how long it's been happening (#1337)
-- Fixed date range boundary issue in the reconciliation engine where traffic totals for the last day of a billing cycle were being dropped on month-end runs
-- Minor fixes
+### Fixed
+- Reconciliation drift when multi-currency entries span midnight (this was driving me insane, took 3 days, see #881)
+- `ledger export` was silently swallowing decimal precision for XOF/GNF amounts — everything got truncated to 2 places. Fixed. Finally.
+- Import parser choked on BOM characters in CSV files from certain West African bank exports (looking at you, Ecobank template v3)
+- Session tokens not invalidating on logout properly — Fatima flagged this on May 30th and I kept pushing it, sorry
+- Double-entry validation allowed orphaned debit lines if the corresponding credit was in a soft-deleted account. Bad. Very bad.
+
+### Improved
+- Exchange rate cache now refreshes every 4 hours instead of daily — rate volatility in the target markets makes daily basically useless
+- CLI `--dry-run` flag now actually shows what it would write instead of just saying "ok". Genuinely embarrassed this took this long
+- Error messages for malformed journal entries are now... readable. Previously it just said `ERR_PARSE`. Cool, very helpful
+- Account tree rendering is 40% faster for ledgers with >2000 accounts (TODO: benchmark again once Kofi adds the sub-account feature, CR-2291)
+
+### Known Issues
+- `pidginledgr sync --remote` will occasionally hang on first run if the remote hasn't been touched in >72h. Workaround: run it twice. I know. JIRA-8827. Not my bug, it's in the upstream socket lib but nobody believes me
+- PDF export for RTL account names still breaks layout — Arabic/Hebrew display names render left-to-right in the generated PDF. Blocked since March 14. Need to figure out if we swap libs or patch weasyprint ourselves
+- Windows support is still "experimental" which means "works on my machine sometimes" — #441
+
+### Notes
+<!-- vraiment je sais pas pourquoi cette version a pris autant de temps -->
+<!-- it's 2:17am and I'm committing this before I lose my nerve -->
+
+The multi-currency rounding fix (the big one) changes how cents are stored internally for CFA franc-denominated entries. **Existing data is not affected** — the migration in `db/migrations/0047_xof_precision.sql` is additive only. But please back up before upgrading if you're running anything older than 0.9.1.
 
 ---
 
-## [2.4.0] - 2026-03-03
+## [0.9.3] - 2026-04-29
 
-- Overhauled the dispute tracking workflow so finance teams can attach supporting CDR exports directly to an open dispute record instead of emailing them around separately (#892)
-- Added configurable tolerance thresholds per-agreement for volume variance — previously this was a global setting which was annoying if you had partners with wildly different traffic profiles
-- Interoperability improvements for partners still sending NRTRDE files in older formats; the parser was choking on certain optional fields and just giving up (#1201)
-- Performance improvements
+### Fixed
+- Hot reload broke the entire accounts module in dev mode (#862)
+- `created_at` timestamps were being stored in local time instead of UTC — how did this survive this long
+- Filtering by tag with special characters (ampersand, slash) caused 500 errors
 
----
-
-## [2.3.2] - 2025-11-14
-
-- Patched an edge case in the IOT (inter-operator tariff) rate lookup that was applying the wrong rate tier when a roaming agreement had been amended mid-month (#441)
-- The settlement dashboard now correctly reflects disputed amounts as pending rather than confirmed — this was a display bug but a bad one given the context
-- Dependency updates, nothing interesting
+### Improved
+- Switched password hashing from bcrypt rounds=10 to rounds=12 — tiny perf cost, worth it
+- Added `--config` flag to CLI so you don't have to keep setting env vars manually (Dmitri has been asking for this since forever)
 
 ---
 
-## [2.3.0] - 2025-09-29
+## [0.9.2] - 2026-03-01
 
-- Initial release of the bilateral agreement version control feature — you can now track amendments and compare terms across agreement revisions without keeping seventeen copies of a PDF
-- Rewrote most of the invoice templating layer because the old one was held together with string literals and spite; output should be identical but the code is much less embarrassing (#388)
-- Added export support for GSMA standard settlement statement formats so counterparties who insist on receiving things a specific way stop complaining
+### Fixed
+- Journal entry form validation was firing twice on submit, creating duplicate entries for some users. Absolute nightmare to debug
+- API rate limit headers were off by one (returning 429 one request too early)
+
+### Added
+- Basic webhook support for entry creation/deletion — undocumented for now, use at your own risk
+
+---
+
+## [0.9.1] - 2026-01-18
+
+### Fixed
+- Startup crash when `PIDGIN_DB_URL` env var was unset (should fall back to SQLite, not explode)
+- Report date range picker was ignoring timezone offset
+
+---
+
+## [0.9.0] - 2026-01-03
+
+Initial public beta. Things mostly work. Some things definitely don't.
+
+<!-- TODO: write proper changelog entries for pre-0.9.0 internal builds — blocked on finding the old notes -->
